@@ -29,4 +29,92 @@ li{list-style:none;padding:14px 0;border-top:1px solid #fff3;overflow-wrap:anywh
 ul{padding:0;margin:0}
 audio{width:100%;margin:10px 0}
 label{display:block;text-align:left;margin-top:10px}
-@media(prefers-reduced-motion:reduce){body,.disc{anima
+@media(prefers-reduced-motion:reduce){body,.disc{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="disc"></div>
+<h1>NGHIEMSALO MUSIC</h1>
+<section>
+<h2>🎵 Danh sách nhạc</h2>
+<ul id="ds"><li>Đang tải...</li></ul>
+</section>
+<section>
+<h2>⬆️ Thêm bài hát</h2>
+<form id="them">
+<label for="mk">Mật khẩu tải lên</label>
+<input id="mk" type="password" autocomplete="off" required>
+<label for="tep">Chọn file MP3 (tối đa 20 MB)</label>
+<input id="tep" type="file" accept=".mp3,audio/mpeg" required>
+<button>Tải lên</button>
+</form>
+<p id="bao" role="status"></p>
+</section>
+</main>
+<script>
+const PART = 3 * 1024 * 1024;
+const $ = id => document.getElementById(id);
+
+function tao(tag, props) {
+  return Object.assign(document.createElement(tag), props);
+}
+
+async function taiDanhSach() {
+  try {
+    const res = await fetch("/api/list");
+    if (!res.ok) throw new Error();
+    const songs = await res.json();
+    $("ds").replaceChildren();
+    if (!songs.length) $("ds").append(tao("li", { textContent: "Chưa có bài hát nào." }));
+    for (const s of songs) {
+      const li = tao("li");
+      const audio = tao("audio", { controls: true, preload: "none", src: "/api/song?id=" + s.id });
+      audio.onplay = () => document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
+      li.append(
+        tao("div", { textContent: s.name.replace(/\.mp3$/i, "") }),
+        audio,
+        tao("a", { className: "tai", textContent: "Tải về", href: "/api/song?download&id=" + s.id })
+      );
+      $("ds").append(li);
+    }
+  } catch {
+    $("ds").replaceChildren(tao("li", { textContent: "Không tải được danh sách. Hãy thử tải lại trang." }));
+  }
+}
+
+async function gui(url, body, password) {
+  const res = await fetch(url, { method: "POST", headers: { "x-password": encodeURIComponent(password) }, body });
+  if (!res.ok) throw new Error(await res.text());
+}
+
+$("them").onsubmit = async e => {
+  e.preventDefault();
+  const file = $("tep").files[0];
+  const password = $("mk").value;
+  const nut = e.target.querySelector("button");
+  if (!file || file.size === 0) return ($("bao").textContent = "File trống hoặc chưa chọn.");
+  if (file.size > 20 * 1024 * 1024) return ($("bao").textContent = "File lớn hơn 20 MB.");
+  nut.disabled = true;
+  try {
+    const id = crypto.randomUUID();
+    const total = Math.ceil(file.size / PART);
+    for (let n = 0; n < total; n++) {
+      $("bao").textContent = `Đang tải lên ${n + 1}/${total}...`;
+      await gui(`/api/part?id=${id}&n=${n}`, file.slice(n * PART, (n + 1) * PART), password);
+    }
+    await gui(`/api/finish?id=${id}`, JSON.stringify({ name: file.name, size: file.size }), password);
+    $("bao").textContent = "Đã tải lên xong!";
+    $("tep").value = "";
+    taiDanhSach();
+  } catch (err) {
+    $("bao").textContent = err.message || "Tải lên thất bại, hãy thử lại.";
+  } finally {
+    nut.disabled = false;
+  }
+};
+
+taiDanhSach();
+</script>
+</body>
+</html>
