@@ -69,3 +69,5 @@ export default async (req) => {
     }
   }
   return new Response
+("Không tìm thấy", { status: 404 });
+};
