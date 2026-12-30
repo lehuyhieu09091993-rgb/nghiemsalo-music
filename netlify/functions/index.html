@@ -74,7 +74,9 @@ async function taiDanhSach() {
       li.append(
         tao("div", { textContent: s.name.replace(/\.mp3$/i, "") }),
         audio,
-        tao("a", { className: "tai", textContent: "Tải về", href: "/api/song?download&id=" + s.id, onclick: e => taiVe(e, s) })
+        tao("a", { className: "tai", textContent: "Tải về", href: "/api/song?download&id=" + s.id, onclick: e => taiVe(e, s) }),
+        " ",
+        tao("button", { type: "button", textContent: "Xoá", onclick: () => xoa(s) })
       );
       $("ds").append(li);
     }
@@ -111,6 +113,21 @@ async function taiVe(e, s) {
 async function gui(url, body, password) {
   const res = await fetch(url, { method: "POST", headers: { "x-password": encodeURIComponent(password) }, body });
   if (!res.ok) throw new Error(await res.text());
+}
+
+async function xoa(s) {
+  const password = $("mk").value;
+  if (!password) {
+    alert("Nhập mật khẩu vào ô Mật khẩu tải lên trước, rồi bấm Xoá lại.");
+    return $("mk").focus();
+  }
+  if (!confirm(`Xoá bài "${s.name}"? Không khôi phục được.`)) return;
+  try {
+    await gui("/api/delete?id=" + s.id, null, password);
+    taiDanhSach();
+  } catch (err) {
+    alert(err.message || "Xoá thất bại, hãy thử lại.");
+  }
 }
 
 $("them").onsubmit = async e => {
