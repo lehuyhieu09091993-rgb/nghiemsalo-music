@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 const PART = 3 * 1024 * 1024;
+const MAX = 100 * 1024 * 1024;
 export const config = { path: "/api/*" };
 
 export default async (req) => {
@@ -55,14 +56,14 @@ export default async (req) => {
     if (action === "part") {
       const n = Number(url.searchParams.get("n"));
       const data = await req.arrayBuffer();
-      if (!Number.isInteger(n) || n < 0 || n > 6 || data.byteLength > PART)
+      if (!Number.isInteger(n) || n < 0 || n >= Math.ceil(MAX / PART) || data.byteLength > PART)
         return new Response("Tệp không hợp lệ.", { status: 400 });
       await store.set(`part/${id}/${n}`, data);
       return new Response("ok");
     }
     if (action === "finish") {
       const { name, size } = await req.json();
-      if (!name || !(size > 0 && size <= 20 * 1024 * 1024))
+      if (!name || !(size > 0 && size <= MAX))
         return new Response("Tệp không hợp lệ.", { status: 400 });
       await store.setJSON("meta/" + id, { id, name: String(name).slice(0, 200), size, time: Date.now() });
       return new Response("ok");
