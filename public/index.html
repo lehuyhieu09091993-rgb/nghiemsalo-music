@@ -45,7 +45,7 @@ label{display:block;text-align:left;margin-top:10px}
 <form id="them">
 <label for="mk">Mật khẩu tải lên</label>
 <input id="mk" type="password" autocomplete="off" required>
-<label for="tep">Chọn file MP3 (tối đa 20 MB)</label>
+<label for="tep">Chọn file MP3 (tối đa 100 MB)</label>
 <input id="tep" type="file" accept=".mp3,audio/mpeg" required>
 <button>Tải lên</button>
 </form>
@@ -74,12 +74,37 @@ async function taiDanhSach() {
       li.append(
         tao("div", { textContent: s.name.replace(/\.mp3$/i, "") }),
         audio,
-        tao("a", { className: "tai", textContent: "Tải về", href: "/api/song?download&id=" + s.id })
+        tao("a", { className: "tai", textContent: "Tải về", href: "/api/song?download&id=" + s.id, onclick: e => taiVe(e, s) })
       );
       $("ds").append(li);
     }
   } catch {
     $("ds").replaceChildren(tao("li", { textContent: "Không tải được danh sách. Hãy thử tải lại trang." }));
+  }
+}
+
+// Tải về từng phần 3 MB rồi ghép lại, vì Netlify không trả được file lớn trong một lần
+async function taiVe(e, s) {
+  e.preventDefault();
+  const link = e.target;
+  if (link.dataset.dangTai) return;
+  link.dataset.dangTai = "1";
+  try {
+    const parts = [];
+    for (let start = 0; start < s.size; start += PART) {
+      link.textContent = `Đang tải ${Math.floor(start / s.size * 100)}%`;
+      const res = await fetch("/api/song?id=" + s.id, { headers: { Range: `bytes=${start}-${start + PART - 1}` } });
+      if (res.status !== 206) throw new Error();
+      parts.push(await res.blob());
+    }
+    const url = URL.createObjectURL(new Blob(parts, { type: "audio/mpeg" }));
+    tao("a", { href: url, download: s.name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    link.textContent = "Tải về";
+  } catch {
+    link.textContent = "Lỗi, bấm để thử lại";
+  } finally {
+    delete link.dataset.dangTai;
   }
 }
 
@@ -94,7 +119,7 @@ $("them").onsubmit = async e => {
   const password = $("mk").value;
   const nut = e.target.querySelector("button");
   if (!file || file.size === 0) return ($("bao").textContent = "File trống hoặc chưa chọn.");
-  if (file.size > 20 * 1024 * 1024) return ($("bao").textContent = "File lớn hơn 20 MB.");
+  if (file.size > 100 * 1024 * 1024) return ($("bao").textContent = "File lớn hơn 100 MB.");
   nut.disabled = true;
   try {
     const id = crypto.randomUUID();
