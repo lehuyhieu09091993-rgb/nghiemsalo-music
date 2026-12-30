@@ -51,6 +51,13 @@ export default async (req) => {
     if (!password) return new Response("Chưa cài UPLOAD_PASSWORD trên Netlify.", { status: 500 });
     if (req.headers.get("x-password") !== encodeURIComponent(password))
       return new Response("Mật khẩu tải lên không đúng.", { status: 401 });
+    if (action === "delete") {
+      // Xoá tên bài trước để bài biến khỏi danh sách, rồi xoá các phần của file
+      await store.delete("meta/" + id);
+      const { blobs } = await store.list({ prefix: `part/${id}/` });
+      await Promise.all(blobs.map(b => store.delete(b.key)));
+      return new Response("ok");
+    }
     if (await store.get("meta/" + id)) return new Response("Bài đã tồn tại.", { status: 409 });
 
     if (action === "part") {
