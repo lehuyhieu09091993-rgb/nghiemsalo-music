@@ -7,41 +7,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:'Be Vietnam Pro',sans-serif;color:#fff;text-align:center;
- background:linear-gradient(135deg,#e6004c,#f26a00,#d4b000,#00a85a,#0099cc,#3b3fd1,#9a1fc9,#e6004c);
- background-size:400% 400%;animation:bay 14s ease infinite}
-@keyframes bay{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+body{margin:0;min-height:100vh;font-family:'Be Vietnam Pro',sans-serif;color:#fff;text-align:center;background:#020a1c}
+#nen{position:fixed;top:0;left:0;width:100%;height:100lvh;object-fit:cover;z-index:-1;pointer-events:none}
+header{display:flex;align-items:center;gap:10px;text-align:left}
 main{max-width:520px;margin:auto;padding:20px 12px}
-.disc{width:150px;height:150px;margin:auto;border-radius:50%;box-shadow:0 0 30px #fff9;
- background:radial-gradient(circle,#fff 0 5px,#ff2ec4 6px 24px,transparent 25px),repeating-radial-gradient(#111 0 4px,#333 5px 6px);animation:xoay 4s linear infinite}
+.disc{width:40px;height:40px;flex:none;border-radius:50%;box-shadow:0 0 10px #6cf;
+ background:radial-gradient(circle,#fff 0 2px,#2ea8ff 3px 7px,transparent 8px),repeating-radial-gradient(#111 0 2px,#333 3px 4px)}
+.phat .disc{animation:xoay 4s linear infinite}
 @keyframes xoay{to{transform:rotate(360deg)}}
-h1{font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;text-shadow:0 0 18px #fff}
+h1{margin:0;font-size:1rem;font-weight:800;text-shadow:0 0 12px #6cf}
+.song{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:90px;margin:34px 0 26px}
+.song i{width:7px;height:100%;border-radius:7px;background:linear-gradient(#fff,#2ea8ff);box-shadow:0 0 10px #2ea8ff;transform-origin:bottom;transform:scaleY(.12);transition:transform .3s}
+.phat .song i{animation:nhay .9s ease-in-out infinite alternate}
+@keyframes nhay{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
 section{margin:18px 0;padding:20px 16px;border-radius:24px;border:2px solid transparent;
- background:linear-gradient(#130b38,#130b38) padding-box,conic-gradient(#f05,#fb0,#4e8,#0cf,#a3f,#f05) border-box}
+ background:#06122bb3;border-color:#5bb8ff55}
 h2{margin:0 0 14px;font-size:1.3rem}
-input,button,.tai{font:inherit;border-radius:40px;border:0;padding:14px 20px}
+input,button{font:inherit;border-radius:40px;border:0;padding:14px 20px}
 input{width:100%;background:#fff;color:#111;margin:6px 0}
 input[type=file]{background:none;color:#fff;border:2px dashed #888;border-radius:18px}
-button,.tai{background:linear-gradient(90deg,#b0008e,#4a3fd0);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button{background:linear-gradient(90deg,#0a6fd6,#3b3fd1);color:#fff;font-weight:700;cursor:pointer;display:inline-block}
 #them button{width:100%;margin-top:8px}
 button:disabled{opacity:.5}
 li{list-style:none;padding:14px 0;border-top:1px solid #fff3;overflow-wrap:anywhere}
 ul{padding:0;margin:0}
-audio{width:100%;margin:10px 0}
+audio{flex:1;min-width:0;height:44px;zoom:.75}
+#kinh{margin-left:auto;flex:none;width:40px;height:40px;padding:8px;background:#06122bb3;border:1px solid #5bb8ff66}
+#kinh svg{display:block;width:100%;height:100%}
+#tim{display:none;margin:12px 0 0;padding:10px 16px}
+#tim.mo{display:block}
+.hang{display:flex;align-items:center;gap:6px;margin-top:10px}
+details{position:relative}
+summary{list-style:none;cursor:pointer;width:44px;height:44px;line-height:44px;border-radius:50%;font-size:1.6rem;font-weight:800}
+summary::-webkit-details-marker{display:none}
+details[open] summary{background:#fff2}
+.menu{position:absolute;right:0;top:48px;z-index:5;min-width:170px;padding:6px;border-radius:16px;background:#0b1b3d;border:1px solid #5bb8ff66;box-shadow:0 8px 24px #000a}
+.menu a,.menu button{display:block;width:100%;text-align:left;background:none;color:#fff;font:inherit;border:0;padding:12px 14px;text-decoration:none;cursor:pointer}
 label{display:block;text-align:left;margin-top:10px}
-@media(prefers-reduced-motion:reduce){body,.disc{animation:none}}
+@media(prefers-reduced-motion:reduce){.disc,.song i{animation:none!important}}
 </style>
 </head>
 <body>
+<video id="nen" src="/nen.mp4" poster="/nen.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
 <main>
-<div class="disc"></div>
-<h1>NGHIEMSALO MUSIC</h1>
+<header><div class="disc"></div><h1>NGHIEMSALO MUSIC</h1><button id="kinh" type="button" aria-label="Tìm bài hát" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></header>
+<input id="tim" type="search" placeholder="Tìm bài hát..." aria-label="Tìm bài hát" autocomplete="off">
+<div class="song" aria-hidden="true"><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.35s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.55s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.05s"></i><i style="animation-delay:-0.65s"></i><i style="animation-delay:-0.3s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-0.45s"></i><i style="animation-delay:-0.15s"></i></div>
 <section>
 <h2>🎵 Danh sách nhạc</h2>
 <ul id="ds"><li>Đang tải...</li></ul>
+<p id="khong" hidden>Không tìm thấy bài nào.</p>
 </section>
-<section>
-<h2>⬆️ Thêm bài hát</h2>
+<button id="mothem" type="button" aria-expanded="false">⬆️ Thêm bài hát</button>
+<section id="khungthem" hidden>
 <form id="them">
 <label for="mk">Mật khẩu tải lên</label>
 <input id="mk" type="password" autocomplete="off" required>
@@ -60,26 +78,61 @@ function tao(tag, props) {
   return Object.assign(document.createElement(tag), props);
 }
 
+// Bỏ dấu để gõ "dem xanh" vẫn ra "Đêm xanh"
+function boDau(t) {
+  return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+}
+
+function loc() {
+  const tu = boDau($("tim").value.trim());
+  const bai = [...document.querySelectorAll("#ds li[data-ten]")];
+  for (const li of bai) li.hidden = !li.dataset.ten.includes(tu);
+  $("khong").hidden = !bai.length || bai.some(li => !li.hidden);
+}
+
+// Khung thêm bài hát ẩn sẵn, bấm nút mới hiện
+function hienThem(mo) {
+  $("khungthem").hidden = !mo;
+  $("mothem").setAttribute("aria-expanded", mo);
+}
+$("mothem").onclick = () => hienThem($("khungthem").hidden);
+
+$("tim").oninput = loc;
+$("kinh").onclick = () => {
+  const mo = $("tim").classList.toggle("mo");
+  $("kinh").setAttribute("aria-expanded", mo);
+  if (mo) return $("tim").focus();
+  $("tim").value = "";
+  loc();
+};
+
 async function taiDanhSach() {
   try {
     const res = await fetch("/api/list");
     if (!res.ok) throw new Error();
     const songs = await res.json();
     $("ds").replaceChildren();
+    document.body.classList.remove("phat");
     if (!songs.length) $("ds").append(tao("li", { textContent: "Chưa có bài hát nào." }));
     for (const s of songs) {
       const li = tao("li");
       const audio = tao("audio", { controls: true, preload: "none", src: "/api/song?id=" + s.id });
+      audio.setAttribute("controlslist", "nodownload noplaybackrate");
       audio.onplay = () => document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
-      li.append(
-        tao("div", { textContent: s.name.replace(/\.mp3$/i, "") }),
-        audio,
-        tao("a", { className: "tai", textContent: "Tải về", href: "/api/song?download&id=" + s.id, onclick: e => taiVe(e, s) }),
-        " ",
+      const menu = tao("div", { className: "menu" });
+      menu.append(
+        tao("a", { textContent: "Tải về", href: "/api/song?download&id=" + s.id, onclick: e => taiVe(e, s) }),
         tao("button", { type: "button", textContent: "Xoá", onclick: () => xoa(s) })
       );
+      const them = tao("details");
+      them.append(tao("summary", { textContent: "⋮", ariaLabel: "Tuỳ chọn" }), menu);
+      const hang = tao("div", { className: "hang" });
+      hang.append(audio, them);
+      li.append(tao("div", { textContent: s.name.replace(/\.mp3$/i, "") }), hang);
+      li.dataset.ten = boDau(s.name.replace(/\.mp3$/i, ""));
       $("ds").append(li);
     }
+    loc();
   } catch {
     $("ds").replaceChildren(tao("li", { textContent: "Không tải được danh sách. Hãy thử tải lại trang." }));
   }
@@ -119,6 +172,7 @@ async function xoa(s) {
   const password = $("mk").value;
   if (!password) {
     alert("Nhập mật khẩu vào ô Mật khẩu tải lên trước, rồi bấm Xoá lại.");
+    hienThem(true);
     return $("mk").focus();
   }
   if (!confirm(`Xoá bài "${s.name}"? Không khôi phục được.`)) return;
@@ -155,6 +209,17 @@ $("them").onsubmit = async e => {
     nut.disabled = false;
   }
 };
+
+// Sóng nhạc và đĩa chỉ chuyển động khi đang phát
+function capNhatSong() {
+  document.body.classList.toggle("phat", [...document.querySelectorAll("audio")].some(a => !a.paused));
+}
+for (const ten of ["play", "pause", "ended"]) document.addEventListener(ten, capNhatSong, true);
+
+// Bấm ra ngoài thì đóng menu ⋮
+document.addEventListener("click", e => {
+  document.querySelectorAll("details[open]").forEach(d => d.contains(e.target) || d.removeAttribute("open"));
+});
 
 taiDanhSach();
 </script>
