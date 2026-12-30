@@ -29,20 +29,28 @@ input[type=file]{background:none;color:#fff;border:2px dashed #888;border-radius
 button{background:linear-gradient(90deg,#0a6fd6,#3b3fd1);color:#fff;font-weight:700;cursor:pointer;display:inline-block}
 #them button{width:100%;margin-top:8px}
 button:disabled{opacity:.5}
-li{list-style:none;padding:14px 0;border-top:1px solid #fff3;overflow-wrap:anywhere}
+li{list-style:none;margin:8px 0}
+li[data-ten]{max-width:240px;margin:8px auto;padding:5px 8px;text-align:left;border:1px solid #4fb0ff;border-radius:9px;background:#0b1d45}
 ul{padding:0;margin:0}
-audio{flex:1;min-width:0;height:44px;zoom:.75}
 #kinh{margin-left:auto;flex:none;width:40px;height:40px;padding:8px;background:#06122bb3;border:1px solid #5bb8ff66}
 #kinh svg{display:block;width:100%;height:100%}
 #tim{display:none;margin:12px 0 0;padding:10px 16px}
 #tim.mo{display:block}
-.hang{display:flex;align-items:center;gap:6px;margin-top:10px}
+.ten{font-size:10px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hang{display:flex;align-items:center;gap:5px}
+.nut{width:21px;height:21px;flex:none;padding:0;border-radius:50%;background:#2b86ea;display:grid;place-items:center}
+.nut svg{width:8px;height:8px;fill:#fff}
+.tua{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;height:3px;margin:0;padding:0;border-radius:2px;
+ background:linear-gradient(to right,#6cc4ff var(--p,0%),#3a3a3a var(--p,0%))}
+.tua::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:#6cc4ff}
+.tua::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:#6cc4ff}
+.gio{font-size:9px;color:#b8d4f5;white-space:nowrap}
 details{position:relative}
-summary{list-style:none;cursor:pointer;width:44px;height:44px;line-height:44px;border-radius:50%;font-size:1.6rem;font-weight:800}
+summary{list-style:none;cursor:pointer;width:16px;height:21px;line-height:21px;text-align:center;border-radius:6px;font-size:12px;font-weight:800}
 summary::-webkit-details-marker{display:none}
 details[open] summary{background:#fff2}
-.menu{position:absolute;right:0;top:48px;z-index:5;min-width:170px;padding:6px;border-radius:16px;background:#0b1b3d;border:1px solid #5bb8ff66;box-shadow:0 8px 24px #000a}
-.menu a,.menu button{display:block;width:100%;text-align:left;background:none;color:#fff;font:inherit;border:0;padding:12px 14px;text-decoration:none;cursor:pointer}
+.menu{position:absolute;right:0;top:24px;z-index:5;min-width:130px;padding:4px;border-radius:12px;background:#0b1b3d;border:1px solid #5bb8ff66;box-shadow:0 8px 24px #000a}
+.menu a,.menu button{display:block;width:100%;text-align:left;background:none;color:#fff;font:inherit;font-size:.85rem;border:0;padding:9px 12px;text-decoration:none;cursor:pointer}
 label{display:block;text-align:left;margin-top:10px}
 @media(prefers-reduced-motion:reduce){.disc,.song i{animation:none!important}}
 </style>
@@ -106,6 +114,34 @@ $("kinh").onclick = () => {
   loc();
 };
 
+// Thanh nhạc nhỏ: nút phát, thanh kéo, thời gian
+const HINH_PHAT = '<svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z"/></svg>';
+const HINH_DUNG = '<svg viewBox="0 0 14 14"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg>';
+const phutGiay = x => Number.isFinite(x) ? Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0") : "0:00";
+
+function thanhNhac(audio) {
+  const nut = tao("button", { type: "button", className: "nut", innerHTML: HINH_PHAT, ariaLabel: "Phát" });
+  const tua = tao("input", { type: "range", className: "tua", min: 0, max: 100, step: 0.1, value: 0, ariaLabel: "Tua nhạc" });
+  const gio = tao("span", { className: "gio", textContent: "0:00" });
+  const ve = () => tua.style.setProperty("--p", tua.value + "%");
+  const capNhat = () => {
+    const dai = audio.duration;
+    gio.textContent = phutGiay(audio.currentTime) + (Number.isFinite(dai) ? " / " + phutGiay(dai) : "");
+    tua.value = dai ? audio.currentTime / dai * 100 : 0;
+    ve();
+  };
+  nut.onclick = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
+  tua.oninput = () => { if (audio.duration) audio.currentTime = tua.value / 100 * audio.duration; ve(); };
+  audio.onplay = () => {
+    document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
+    nut.innerHTML = HINH_DUNG;
+    nut.ariaLabel = "Tạm dừng";
+  };
+  audio.onpause = () => { nut.innerHTML = HINH_PHAT; nut.ariaLabel = "Phát"; };
+  audio.ontimeupdate = audio.onloadedmetadata = capNhat;
+  return [nut, tua, gio];
+}
+
 async function taiDanhSach() {
   try {
     const res = await fetch("/api/list");
@@ -116,9 +152,7 @@ async function taiDanhSach() {
     if (!songs.length) $("ds").append(tao("li", { textContent: "Chưa có bài hát nào." }));
     for (const s of songs) {
       const li = tao("li");
-      const audio = tao("audio", { controls: true, preload: "none", src: "/api/song?id=" + s.id });
-      audio.setAttribute("controlslist", "nodownload noplaybackrate");
-      audio.onplay = () => document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
+      const audio = tao("audio", { preload: "none", src: "/api/song?id=" + s.id });
       const menu = tao("div", { className: "menu" });
       menu.append(
         tao("a", { textContent: "Tải về", href: "/api/song?download&id=" + s.id, onclick: e => taiVe(e, s) }),
@@ -127,8 +161,8 @@ async function taiDanhSach() {
       const them = tao("details");
       them.append(tao("summary", { textContent: "⋮", ariaLabel: "Tuỳ chọn" }), menu);
       const hang = tao("div", { className: "hang" });
-      hang.append(audio, them);
-      li.append(tao("div", { textContent: s.name.replace(/\.mp3$/i, "") }), hang);
+      hang.append(...thanhNhac(audio), them);
+      li.append(tao("div", { className: "ten", textContent: s.name.replace(/\.mp3$/i, "") }), hang, audio);
       li.dataset.ten = boDau(s.name.replace(/\.mp3$/i, ""));
       $("ds").append(li);
     }
