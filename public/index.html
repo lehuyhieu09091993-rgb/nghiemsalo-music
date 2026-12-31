@@ -65,15 +65,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #dk{margin:0 0 18px;padding:12px 14px;border-radius:22px;border:1px solid #ffcf9a55;background:#120c14b3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #dangphat{margin:0 0 10px;font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dk div{display:flex;justify-content:center;align-items:center;gap:14px}
-#dk button{width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}
+#dk div button{width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}
 #dk svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #dk #phat{width:56px;height:56px;background:#f07a22;box-shadow:0 0 18px #ff8a2b99}
 #dk #phat svg{fill:#fff;stroke:none;width:20px;height:20px}
-#dk button[aria-pressed=true]{background:#ffb25733;box-shadow:inset 0 0 0 1px #ffb257}
+#dk div button[aria-pressed=true]{background:#ffb25733;box-shadow:inset 0 0 0 1px #ffb257}
 li[data-ten].dang{border-color:#ffb257;background:#3a1c14cc;box-shadow:0 0 16px #ff8a2b66}
 li.dang .ten{color:#ffd29a;font-weight:700}
 .ten{cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#chao{margin:18px 0 0;font-size:.95rem;color:#ffe3c4;text-shadow:0 1px 6px #000}
+.loc{display:flex;justify-content:center;gap:8px;margin-bottom:6px}
+.loc button,#hengio{padding:8px 14px;font-size:.8rem;background:#120c14b3;border:1px solid #ffcf9a55}
+.loc button[aria-pressed=true],#hengio.bat{background:#f07a22}
+#hengio{margin-top:10px}
+.tim{flex:none;width:28px;height:36px;padding:0;background:none;font-size:20px;color:#ffe3c4}
+.tim[aria-pressed=true]{color:#ff5c7a}
 @media(prefers-reduced-motion:reduce){.disc,.song i{animation:none!important}}
 </style>
 </head>
@@ -83,6 +90,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 <header><div class="disc"></div><h1>NGHIEMSALO MUSIC</h1><button id="kinh" type="button" aria-label="Tìm bài hát" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></header>
 <input id="tim" type="search" placeholder="Tìm bài hát..." aria-label="Tìm bài hát" autocomplete="off">
 <div class="song" aria-hidden="true"><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.35s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.55s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.05s"></i><i style="animation-delay:-0.65s"></i><i style="animation-delay:-0.3s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-0.45s"></i><i style="animation-delay:-0.15s"></i></div>
+<p id="chao"></p>
 <div id="dk">
 <p id="dangphat" aria-live="polite">Chọn một bài để nghe 🎧</p>
 <div>
@@ -92,11 +100,16 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 <button id="sau" type="button" aria-label="Bài sau"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
 <button id="lap" type="button" aria-label="Lặp lại một bài" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></button>
 </div>
+<button id="hengio" type="button">⏰ Hẹn giờ tắt nhạc</button>
 </div>
 <section>
 <h2>🎵 Danh sách nhạc</h2>
+<div class="loc">
+<button id="tatca" type="button" aria-pressed="true">Tất cả</button>
+<button id="thich" type="button" aria-pressed="false">❤️ Yêu thích</button>
+</div>
 <ul id="ds"><li>Đang tải...</li></ul>
-<p id="khong" hidden>Không tìm thấy bài nào.</p>
+<p id="khong" hidden></p>
 </section>
 <button id="mothem" type="button" aria-expanded="false">⬆️ Thêm bài</button>
 <section id="khungthem" hidden>
@@ -126,9 +139,16 @@ function boDau(t) {
 function loc() {
   const tu = boDau($("tim").value.trim());
   const bai = [...document.querySelectorAll("#ds li[data-ten]")];
-  for (const li of bai) li.hidden = !li.dataset.ten.includes(tu);
+  for (const li of bai) li.hidden = !li.dataset.ten.includes(tu) || (chiThich && !yeuThich.has(li.dataset.id));
+  $("khong").textContent = chiThich && !tu ? "Chưa có bài yêu thích. Bấm ♡ ở bài bạn thích." : "Không tìm thấy bài nào.";
   $("khong").hidden = !bai.length || bai.some(li => !li.hidden);
 }
+
+// Nhớ trên máy người nghe; trình duyệt chặn bộ nhớ thì bỏ qua
+const doc = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const ghi = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let chiThich = false;
+const yeuThich = new Set((doc("yeuThich") || "").split(",").filter(Boolean));
 
 // Khung thêm bài hát ẩn sẵn, bấm nút mới hiện
 function hienThem(mo) {
@@ -177,6 +197,7 @@ function chon(id) {
   if (dang === id) return may.paused ? phat() : may.pause();
   dang = id;
   may.src = "/api/song?id=" + id;
+  ghi("baiCuoi", id);
   ve();
   phat();
 }
@@ -256,18 +277,85 @@ async function taiDanhSach() {
       them.append(tao("summary", { textContent: "⋮", ariaLabel: "Tuỳ chọn" }), menu);
       const hang = tao("div", { className: "hang" });
       const t = thanhNhac(s);
-      hang.append(t.nut, t.tua, t.gio, them);
+      const tim = tao("button", { type: "button", className: "tim", ariaLabel: "Yêu thích" });
+      const veTim = () => { const co = yeuThich.has(s.id); tim.textContent = co ? "♥" : "♡"; tim.ariaPressed = co; };
+      tim.onclick = () => {
+        yeuThich.has(s.id) ? yeuThich.delete(s.id) : yeuThich.add(s.id);
+        ghi("yeuThich", [...yeuThich]);
+        veTim();
+        loc();
+      };
+      veTim();
+      menu.prepend(tao("button", { type: "button", textContent: "Chia sẻ", onclick: e => chiaSe(e, s) }));
+      hang.append(t.nut, t.tua, t.gio, tim, them);
       li.append(tao("div", { className: "ten", textContent: tenBai(s), onclick: () => chon(s.id) }), hang);
       li.dataset.ten = boDau(tenBai(s));
+      li.dataset.id = s.id;
       dsBai.push({ s, li, ...t });
       $("ds").append(li);
     }
     loc();
+    // Mở từ link chia sẻ, hoặc chọn sẵn bài nghe lần trước (chưa tự phát)
+    if (!dang) {
+      const id = new URLSearchParams(location.search).get("bai") || doc("baiCuoi");
+      const bai = dsBai.find(b => b.s.id === id);
+      if (bai) {
+        dang = id;
+        may.src = "/api/song?id=" + id;
+        if (location.search) bai.li.scrollIntoView({ block: "center" });
+      }
+    }
     ve();
   } catch {
     $("ds").replaceChildren(tao("li", { textContent: "Không tải được danh sách. Hãy thử tải lại trang." }));
   }
 }
+
+// Gửi link mở đúng bài này
+async function chiaSe(e, s) {
+  const nut = e.target;
+  const url = location.origin + "/?bai=" + s.id;
+  try {
+    if (navigator.share) await navigator.share({ title: tenBai(s), url });
+    else { await navigator.clipboard.writeText(url); nut.textContent = "Đã chép link"; }
+  } catch (err) {
+    if (err.name !== "AbortError") prompt("Chép link này:", url);
+  }
+}
+
+function locThich(bat) {
+  chiThich = bat;
+  $("thich").ariaPressed = bat;
+  $("tatca").ariaPressed = !bat;
+  loc();
+}
+$("thich").onclick = () => locThich(true);
+$("tatca").onclick = () => locThich(false);
+
+// Hẹn giờ tắt: mỗi lần bấm đổi Tắt → 15 → 30 → 60 phút
+const MOC = [0, 15, 30, 60];
+let moc = 0, hetLuc = 0;
+function veHenGio() {
+  if (hetLuc && Date.now() >= hetLuc) { may.pause(); moc = 0; hetLuc = 0; }
+  const con = Math.ceil((hetLuc - Date.now()) / 60000);
+  $("hengio").textContent = hetLuc ? `⏰ Tắt sau ${con} phút` : "⏰ Hẹn giờ tắt nhạc";
+  $("hengio").classList.toggle("bat", !!hetLuc);
+}
+$("hengio").onclick = () => {
+  moc = (moc + 1) % MOC.length;
+  hetLuc = MOC[moc] ? Date.now() + MOC[moc] * 60000 : 0;
+  veHenGio();
+};
+// Kiểm tra cả khi đang phát, vì tắt màn hình thì đồng hồ của trang chạy chậm
+may.addEventListener("timeupdate", veHenGio);
+setInterval(veHenGio, 10000);
+
+// Lời chào theo giờ, riêng giao thừa và mùng 1 Tết Tây thì chúc năm mới
+const nay = new Date(), h = nay.getHours();
+$("chao").textContent =
+  (nay.getMonth() === 11 && nay.getDate() === 31) || (nay.getMonth() === 0 && nay.getDate() === 1)
+    ? "🎆 Chúc mừng năm mới! Nghe nhạc vui nhé"
+    : h >= 5 && h < 11 ? "☀️ Chào buổi sáng" : h >= 11 && h < 18 ? "🌤️ Chào buổi chiều" : "🌙 Chào buổi tối";
 
 // Tải về từng phần 3 MB rồi ghép lại, vì Netlify không trả được file lớn trong một lần
 async function taiVe(e, s) {
