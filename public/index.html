@@ -7,49 +7,49 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:'Be Vietnam Pro',sans-serif;color:#fff;text-align:center;background:#020a1c}
-#nen{position:fixed;top:0;left:0;width:100%;height:100lvh;object-fit:cover;object-position:75% center;z-index:-1;pointer-events:none}
+body{margin:0;min-height:100vh;font-family:'Be Vietnam Pro',sans-serif;color:#fff;text-align:center;background:#0d0b14}
+#nen{position:fixed;top:0;left:0;width:100%;height:100lvh;object-fit:cover;z-index:-1;pointer-events:none}
 header{display:flex;align-items:center;gap:10px;text-align:left}
 main{max-width:520px;margin:auto;padding:20px 12px}
-.disc{width:40px;height:40px;flex:none;border-radius:50%;box-shadow:0 0 10px #6cf;
- background:radial-gradient(circle,#fff 0 2px,#2ea8ff 3px 7px,transparent 8px),repeating-radial-gradient(#111 0 2px,#333 3px 4px)}
+.disc{width:40px;height:40px;flex:none;border-radius:50%;box-shadow:0 0 10px #ff9a3c;
+ background:radial-gradient(circle,#fff 0 2px,#ff8a2b 3px 7px,transparent 8px),repeating-radial-gradient(#111 0 2px,#333 3px 4px)}
 .phat .disc{animation:xoay 4s linear infinite}
 @keyframes xoay{to{transform:rotate(360deg)}}
-h1{margin:0;font-size:1rem;font-weight:800;text-shadow:0 0 12px #6cf}
+h1{margin:0;font-size:1rem;font-weight:800;text-shadow:0 0 12px #ff9a3c}
 .song{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:90px;margin:34px 0 26px}
-.song i{width:7px;height:100%;border-radius:7px;background:linear-gradient(#fff,#2ea8ff);box-shadow:0 0 10px #2ea8ff;transform-origin:bottom;transform:scaleY(.12);transition:transform .3s}
+.song i{width:7px;height:100%;border-radius:7px;background:linear-gradient(#fff,#ff8a2b);box-shadow:0 0 10px #ff8a2b;transform-origin:bottom;transform:scaleY(.12);transition:transform .3s}
 .phat .song i{animation:nhay .9s ease-in-out infinite alternate}
 @keyframes nhay{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
 section{margin:18px 0;padding:20px 16px;border-radius:24px;border:2px solid transparent;
- background:#06122bb3;border-color:#5bb8ff55}
+ background:#120c1466;border-color:#ffcf9a40}
 h2{margin:0 0 14px;font-size:1.3rem}
 input,button{font:inherit;border-radius:40px;border:0;padding:14px 20px}
 input{width:100%;background:#fff;color:#111;margin:6px 0}
 input[type=file]{background:none;color:#fff;border:2px dashed #888;border-radius:18px}
-button{background:linear-gradient(90deg,#0a6fd6,#3b3fd1);color:#fff;font-weight:700;cursor:pointer;display:inline-block}
+button{background:linear-gradient(90deg,#d9531e,#a8324a);color:#fff;font-weight:700;cursor:pointer;display:inline-block}
 #them button{width:100%;margin-top:8px}
 button:disabled{opacity:.5}
 li{list-style:none;margin:8px 0}
-li[data-ten]{margin:10px 0;padding:10px 12px;text-align:left;border:1px solid #4fb0ff;border-radius:14px;background:#0b1d45}
+li[data-ten]{margin:10px 0;padding:10px 12px;text-align:left;border:1px solid #ffb25799;border-radius:14px;background:#140d14a6}
 ul{padding:0;margin:0}
-#kinh{margin-left:auto;flex:none;width:40px;height:40px;padding:8px;background:#06122bb3;border:1px solid #5bb8ff66}
+#kinh{margin-left:auto;flex:none;width:40px;height:40px;padding:8px;background:#120c1480;border:1px solid #ffcf9a55}
 #kinh svg{display:block;width:100%;height:100%}
 #tim{display:none;margin:12px 0 0;padding:10px 16px}
 #tim.mo{display:block}
 .ten{font-size:15px;margin-bottom:8px;line-height:1.35;overflow-wrap:anywhere}
 .hang{display:flex;align-items:center;gap:10px}
-.nut{width:36px;height:36px;flex:none;padding:0;border-radius:50%;background:#2b86ea;display:grid;place-items:center}
+.nut{width:36px;height:36px;flex:none;padding:0;border-radius:50%;background:#f07a22;display:grid;place-items:center}
 .nut svg{width:14px;height:14px;fill:#fff}
 .tua{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;height:4px;margin:0;padding:0;border-radius:2px;
- background:linear-gradient(to right,#6cc4ff var(--p,0%),#3a3a3a var(--p,0%))}
-.tua::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#6cc4ff}
-.tua::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#6cc4ff}
-.gio{font-size:12px;color:#b8d4f5;white-space:nowrap}
+ background:linear-gradient(to right,#ffb257 var(--p,0%),#3a3a3a var(--p,0%))}
+.tua::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#ffb257}
+.tua::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#ffb257}
+.gio{font-size:12px;color:#ffe3c4;white-space:nowrap}
 details{position:relative}
 summary{list-style:none;cursor:pointer;width:24px;height:36px;line-height:36px;text-align:center;border-radius:6px;font-size:20px;font-weight:800}
 summary::-webkit-details-marker{display:none}
 details[open] summary{background:#fff2}
-.menu{position:absolute;right:0;top:40px;z-index:5;min-width:130px;padding:4px;border-radius:12px;background:#0b1b3d;border:1px solid #5bb8ff66;box-shadow:0 8px 24px #000a}
+.menu{position:absolute;right:0;top:40px;z-index:5;min-width:130px;padding:4px;border-radius:12px;background:#1a1118;border:1px solid #ffcf9a55;box-shadow:0 8px 24px #000a}
 .menu a,.menu button{display:block;width:100%;text-align:left;background:none;color:#fff;font:inherit;font-size:.85rem;border:0;padding:9px 12px;text-decoration:none;cursor:pointer}
 label{display:block;text-align:left;margin-top:10px}
 @media(prefers-reduced-motion:reduce){.disc,.song i{animation:none!important}}
