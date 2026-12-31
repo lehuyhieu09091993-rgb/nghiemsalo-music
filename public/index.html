@@ -62,7 +62,8 @@ label{display:block;text-align:left;margin-top:10px}
 main{padding-bottom:80px}
 /* Phủ tối nhẹ lên nền để chữ dễ đọc */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0d0b14a6,#0d0b1426 35%,#0d0b14b3)}
-#dk{margin:0 0 18px;padding:12px 14px;border-radius:22px;border:1px solid #ffcf9a55;background:#120c14b3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#chodk{display:flow-root;margin:0 0 18px}
+#dk{margin:0;padding:12px 14px;border-radius:22px;border:1px solid #ffcf9a55;background:#120c14b3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #dangphat{margin:0 0 10px;font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dk div{display:flex;justify-content:center;align-items:center;gap:14px}
 #dk div button{width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}
@@ -81,6 +82,21 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 #hengio{margin-top:10px}
 .tim{flex:none;width:28px;height:36px;padding:0;background:none;font-size:20px;color:#ffe3c4}
 .tim[aria-pressed=true]{color:#ff5c7a}
+/* Vuốt qua khung điều khiển thì thu nhỏ, nổi ở góc dưới bên phải (chừa chỗ cho nhãn Netlify) */
+#hengio .ngan{display:none}
+#dk.noi{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:9;width:232px;margin:0;padding:8px;border-radius:18px;background:#120c14eb;box-shadow:0 8px 24px #000b;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;animation:noilen .25s ease-out}
+#dk.noi #dangphat{grid-area:1/1;margin:0;padding-left:4px;text-align:left;font-size:.72rem}
+#dk.noi #hengio{grid-area:1/2;margin:0;padding:3px 9px;font-size:.72rem}
+#dk.noi #hengio .dai{display:none}
+#dk.noi #hengio .ngan{display:inline}
+#dk.noi div{grid-area:2/1/3/3;justify-content:space-between;gap:0}
+#dk.noi div button{width:34px;height:34px}
+#dk.noi #phat{width:40px;height:40px}
+#dk.noi svg{width:17px;height:17px}
+#dk.noi #phat svg{width:15px;height:15px}
+@keyframes noilen{from{opacity:0;transform:translateY(16px) scale(.9)}}
+main{padding-bottom:180px}
+@media(prefers-reduced-motion:reduce){#dk.noi{animation:none}}
 @media(prefers-reduced-motion:reduce){.disc,.song i{animation:none!important}}
 </style>
 </head>
@@ -91,6 +107,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 <input id="tim" type="search" placeholder="Tìm bài hát..." aria-label="Tìm bài hát" autocomplete="off">
 <div class="song" aria-hidden="true"><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.35s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.55s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.05s"></i><i style="animation-delay:-0.65s"></i><i style="animation-delay:-0.3s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-0.45s"></i><i style="animation-delay:-0.15s"></i></div>
 <p id="chao"></p>
+<div id="chodk">
 <div id="dk">
 <p id="dangphat" aria-live="polite">Chọn một bài để nghe 🎧</p>
 <div>
@@ -100,7 +117,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 <button id="sau" type="button" aria-label="Bài sau"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
 <button id="lap" type="button" aria-label="Lặp lại một bài" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></button>
 </div>
-<button id="hengio" type="button">⏰ Hẹn giờ tắt nhạc</button>
+<button id="hengio" type="button" aria-label="Hẹn giờ tắt nhạc">⏰<span class="dai"> Hẹn giờ tắt nhạc</span></button>
+</div>
 </div>
 <section>
 <h2>🎵 Danh sách nhạc</h2>
@@ -334,11 +352,18 @@ $("tatca").onclick = () => locThich(false);
 
 // Hẹn giờ tắt: mỗi lần bấm đổi Tắt → 15 → 30 → 60 phút
 const MOC = [0, 15, 30, 60];
-let moc = 0, hetLuc = 0;
+let moc = 0, hetLuc = 0, chuHenGio = "";
 function veHenGio() {
   if (hetLuc && Date.now() >= hetLuc) { may.pause(); moc = 0; hetLuc = 0; }
   const con = Math.ceil((hetLuc - Date.now()) / 60000);
-  $("hengio").textContent = hetLuc ? `⏰ Tắt sau ${con} phút` : "⏰ Hẹn giờ tắt nhạc";
+  const chu = hetLuc
+    ? `⏰ <span class="dai">Tắt sau </span>${con}<span class="dai"> phút</span><span class="ngan">′</span>`
+    : '⏰<span class="dai"> Hẹn giờ tắt nhạc</span>';
+  // Chỉ vẽ lại khi đổi chữ, để không làm hụt cú bấm
+  if (chu !== chuHenGio) {
+    $("hengio").innerHTML = chuHenGio = chu;
+    $("hengio").ariaLabel = hetLuc ? `Tắt nhạc sau ${con} phút` : "Hẹn giờ tắt nhạc";
+  }
   $("hengio").classList.toggle("bat", !!hetLuc);
 }
 $("hengio").onclick = () => {
@@ -433,6 +458,14 @@ $("them").onsubmit = async e => {
 document.addEventListener("click", e => {
   document.querySelectorAll("details[open]").forEach(d => d.contains(e.target) || d.removeAttribute("open"));
 });
+
+// Khung điều khiển trôi khỏi màn hình thì cho nổi nhỏ ở góc; vuốt về đầu trang thì trở lại chỗ cũ
+new IntersectionObserver(([o]) => {
+  const noi = !o.isIntersecting && o.boundingClientRect.top < 0;
+  // Giữ chỗ trống để trang không bị giật
+  $("chodk").style.minHeight = noi ? $("chodk").offsetHeight + "px" : "";
+  $("dk").classList.toggle("noi", noi);
+}).observe($("chodk"));
 
 taiDanhSach();
 </script>
