@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NGHIEMSALO MUSIC</title>
+<meta name="description" content="Nghe nhạc cùng NGHIEMSALO MUSIC">
+<meta property="og:title" content="NGHIEMSALO MUSIC">
+<meta property="og:description" content="Nghe nhạc cùng NGHIEMSALO MUSIC">
+<meta property="og:image" content="https://nghiemsalo-music.netlify.app/nen.jpg">
+<meta name="theme-color" content="#0d0b14">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -121,7 +129,7 @@ main{padding-bottom:180px}
 </div>
 </div>
 <section>
-<h2>🎵 Danh sách nhạc</h2>
+<h2>🎵 Danh sách nhạc<span id="sobai"></span></h2>
 <div class="loc">
 <button id="tatca" type="button" aria-pressed="true">Tất cả</button>
 <button id="thich" type="button" aria-pressed="false">❤️ Yêu thích</button>
@@ -193,6 +201,7 @@ const phutGiay = x => Number.isFinite(x) ? Math.floor(x / 60) + ":" + String(Mat
 const may = new Audio();
 may.preload = "none";
 let dsBai = [], dang = null; // danh sách bài và id bài đang chọn
+let choTiep = 0, dangCho = false, loiPhat = false; // giây cần nghe tiếp, đang đợi mạng, bị lỗi
 const tenBai = s => s.name.replace(/\.mp3$/i, "");
 const baiDang = () => dsBai.find(b => b.s.id === dang);
 
@@ -212,10 +221,16 @@ function phat() { may.play().catch(() => {}); }
 
 // Bấm bài đang chọn thì phát/dừng, bấm bài khác thì chuyển sang bài đó
 function chon(id) {
-  if (dang === id) return may.paused ? phat() : may.pause();
+  if (dang === id) {
+    if (may.error) { loiPhat = false; may.load(); }
+    return may.paused ? phat() : may.pause();
+  }
   dang = id;
+  choTiep = 0;
+  loiPhat = false;
   may.src = "/api/song?id=" + id;
   ghi("baiCuoi", id);
+  ghi("viTri", 0);
   ve();
   phat();
 }
@@ -249,13 +264,31 @@ function ve() {
     b.gio.textContent = phutGiay(la ? may.currentTime : 0) + (Number.isFinite(dai) ? " / " + phutGiay(dai) : "");
   }
   const bai = baiDang();
-  $("dangphat").textContent = bai ? tenBai(bai.s) : "Chọn một bài để nghe 🎧";
+  $("dangphat").textContent = !bai ? "Chọn một bài để nghe 🎧"
+    : (loiPhat ? "⚠️ Lỗi, bấm ▶ để thử lại: " : dangCho && chay ? "⏳ Đang tải: " : "") + tenBai(bai.s);
   $("phat").innerHTML = chay ? HINH_DUNG : HINH_PHAT;
   $("phat").ariaLabel = chay ? "Tạm dừng" : "Phát";
   document.body.classList.toggle("phat", chay);
 }
 for (const ten of ["play", "pause", "timeupdate", "loadedmetadata", "emptied"]) may.addEventListener(ten, ve);
 may.addEventListener("ended", () => chuyen(1));
+
+// Báo cho người nghe biết khi mạng chậm hoặc bài bị lỗi
+for (const [ten, cho] of [["waiting", true], ["playing", false], ["canplay", false], ["emptied", false]])
+  may.addEventListener(ten, () => { dangCho = cho; ve(); });
+may.addEventListener("error", () => { if (may.getAttribute("src")) { loiPhat = true; may.pause(); ve(); } });
+may.addEventListener("playing", () => { loiPhat = false; ve(); });
+
+// Nhớ đang nghe đến giây nào, lần sau mở lại thì nghe tiếp
+may.addEventListener("loadedmetadata", () => {
+  if (choTiep && choTiep < may.duration - 5) may.currentTime = choTiep;
+  choTiep = 0;
+});
+may.addEventListener("timeupdate", () => {
+  if (!dang || choTiep || !may.currentTime) return;
+  ghi("baiCuoi", dang);
+  ghi("viTri", Math.floor(may.currentTime));
+});
 
 // Tên bài và nút chuyển bài trên màn hình khoá
 may.addEventListener("play", () => {
@@ -266,6 +299,10 @@ may.addEventListener("play", () => {
 if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("previoustrack", () => chuyen(-1));
   navigator.mediaSession.setActionHandler("nexttrack", () => chuyen(1));
+  // Cho kéo tua ngay trên màn hình khoá
+  try {
+    navigator.mediaSession.setActionHandler("seekto", e => { may.currentTime = e.seekTime; });
+  } catch {}
 }
 
 $("phat").onclick = () => baiDang() ? chon(dang) : chuyen(1);
@@ -280,6 +317,7 @@ async function taiDanhSach() {
     if (!res.ok) throw new Error();
     const songs = await res.json();
     $("ds").replaceChildren();
+    $("sobai").textContent = songs.length ? ` (${songs.length} bài)` : "";
     dsBai = [];
     // Bài đang nghe bị xoá thì dừng phát
     if (dang && !songs.some(x => x.id === dang)) { dang = null; may.removeAttribute("src"); may.load(); }
@@ -319,6 +357,7 @@ async function taiDanhSach() {
       const bai = dsBai.find(b => b.s.id === id);
       if (bai) {
         dang = id;
+        if (id === doc("baiCuoi")) choTiep = Number(doc("viTri")) || 0;
         may.src = "/api/song?id=" + id;
         if (location.search) bai.li.scrollIntoView({ block: "center" });
       }
