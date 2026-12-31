@@ -52,6 +52,14 @@ details[open] summary{background:#fff2}
 .menu{position:absolute;right:0;top:40px;z-index:5;min-width:130px;padding:4px;border-radius:12px;background:#1a1118;border:1px solid #ffcf9a55;box-shadow:0 8px 24px #000a}
 .menu a,.menu button{display:block;width:100%;text-align:left;background:none;color:#fff;font:inherit;font-size:.85rem;border:0;padding:9px 12px;text-decoration:none;cursor:pointer}
 label{display:block;text-align:left;margin-top:10px}
+/* Nút thêm bài nhỏ, nằm cố định góc dưới bên trái */
+#mothem{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;padding:8px 14px;font-size:.8rem;box-shadow:0 4px 14px #0008}
+#khungthem{position:fixed;left:12px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:10;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 80px);overflow:auto;margin:0;padding:14px;background:#120c14f2;font-size:.85rem}
+#khungthem input{padding:10px 14px}
+#khungthem button{padding:10px 14px}
+#khungthem p{margin:8px 0 0}
+#khungthem p:empty{display:none}
+main{padding-bottom:80px}
 @media(prefers-reduced-motion:reduce){.disc,.song i{animation:none!important}}
 </style>
 </head>
@@ -66,7 +74,7 @@ label{display:block;text-align:left;margin-top:10px}
 <ul id="ds"><li>Đang tải...</li></ul>
 <p id="khong" hidden>Không tìm thấy bài nào.</p>
 </section>
-<button id="mothem" type="button" aria-expanded="false">⬆️ Thêm bài hát</button>
+<button id="mothem" type="button" aria-expanded="false">⬆️ Thêm bài</button>
 <section id="khungthem" hidden>
 <form id="them">
 <label for="mk">Mật khẩu tải lên</label>
