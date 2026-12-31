@@ -134,6 +134,12 @@ body.sang::before{opacity:.25}
 #sang .hang #sangphat{width:72px;height:72px;background:#f07a22;box-shadow:0 0 24px #ff8a2b99}
 #sangphat svg{width:24px;height:24px;fill:#fff}
 @media(prefers-reduced-motion:reduce){.an{animation:none!important}#tanlua{display:none}}
+/* Lượt nghe, nhãn bài mới, đếm ngược năm mới */
+.loc{flex-wrap:wrap}
+.phu{margin:-2px 0 8px;font-size:12px;color:#ffcf9a;text-align:left}
+.phu:empty{display:none}
+.moi{flex:none;padding:2px 7px;border-radius:20px;background:#d8261c;color:#fff;font-size:10px;font-weight:800}
+#chao{cursor:pointer;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -162,6 +168,7 @@ body.sang::before{opacity:.25}
 <h2>🎵 Danh sách nhạc<span id="sobai"></span></h2>
 <div class="loc">
 <button id="tatca" type="button" aria-pressed="true">Tất cả</button>
+<button id="hot" type="button" aria-pressed="false">🔥 Nghe nhiều</button>
 <button id="thich" type="button" aria-pressed="false">❤️ Yêu thích</button>
 </div>
 <ul id="ds"><li>Đang tải...</li></ul>
@@ -205,6 +212,12 @@ function boDau(t) {
 }
 
 function loc() {
+  // Xếp theo lượt nghe hoặc theo bài mới nhất
+  dsBai.sort((a, b) => (xepHot ? b.s.luot - a.s.luot : 0) || b.s.time - a.s.time);
+  dsBai.forEach((b, i) => {
+    $("ds").append(b.li);
+    veLuot(b, i);
+  });
   const tu = boDau($("tim").value.trim());
   const bai = [...document.querySelectorAll("#ds li[data-ten]")];
   for (const li of bai) li.hidden = !li.dataset.ten.includes(tu) || (chiThich && !yeuThich.has(li.dataset.id));
@@ -212,10 +225,15 @@ function loc() {
   $("khong").hidden = !bai.length || bai.some(li => !li.hidden);
 }
 
+function veLuot(b, i) {
+  const n = b.s.luot || 0;
+  b.phu.textContent = (xepHot && n ? ["🥇 ", "🥈 ", "🥉 "][i] || "" : "") + (n ? n.toLocaleString("vi-VN") + " lượt nghe" : "");
+}
+
 // Nhớ trên máy người nghe; trình duyệt chặn bộ nhớ thì bỏ qua
 const doc = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const ghi = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-let chiThich = false;
+let chiThich = false, xepHot = false;
 const yeuThich = new Set((doc("yeuThich") || "").split(",").filter(Boolean));
 
 // Khung thêm bài hát ẩn sẵn, bấm nút mới hiện
@@ -269,6 +287,8 @@ function chon(id) {
   }
   dang = id;
   choTiep = 0;
+  daNghe = 0;
+  daTinh = false;
   loiPhat = false;
   may.src = "/api/song?id=" + id;
   ghi("baiCuoi", id);
@@ -340,6 +360,25 @@ may.addEventListener("timeupdate", () => {
   ghi("viTri", Math.floor(may.currentTime));
 });
 
+// Nghe thật đủ 30 giây (bài ngắn thì nửa bài) mới tính một lượt
+let daNghe = 0, daTinh = false, giayTruoc = 0;
+may.addEventListener("timeupdate", async () => {
+  const buoc = may.currentTime - giayTruoc;
+  giayTruoc = may.currentTime;
+  if (daTinh || may.paused || buoc <= 0 || buoc > 2) return;
+  daNghe += buoc;
+  if (daNghe < Math.min(30, (may.duration || 60) / 2)) return;
+  daTinh = true;
+  const b = baiDang();
+  if (!b) return;
+  try {
+    const res = await fetch("/api/nghe?id=" + b.s.id, { method: "POST" });
+    if (!res.ok) return;
+    b.s.luot = (await res.json()).n;
+    veLuot(b, dsBai.indexOf(b)); // không xếp lại ngay để danh sách khỏi nhảy
+  } catch {}
+});
+
 // Tên bài và nút chuyển bài trên màn hình khoá
 may.addEventListener("play", () => {
   const bai = baiDang();
@@ -406,10 +445,12 @@ async function taiDanhSach() {
       hang.append(t.nut, t.tua, t.gio, tim, them);
       const ten = tao("div", { className: "ten", onclick: () => chon(s.id) });
       ten.append(conDau(s), tao("span", { textContent: tenBai(s) }));
-      li.append(ten, hang);
+      if (Date.now() - s.time < 3 * 864e5) ten.append(tao("span", { className: "moi", textContent: "MỚI" }));
+      const phu = tao("div", { className: "phu" });
+      li.append(ten, phu, hang);
       li.dataset.ten = boDau(tenBai(s));
       li.dataset.id = s.id;
-      dsBai.push({ s, li, ...t });
+      dsBai.push({ s, li, phu, ...t });
       $("ds").append(li);
     }
     loc();
@@ -442,14 +483,13 @@ async function chiaSe(e, s) {
   }
 }
 
-function locThich(bat) {
-  chiThich = bat;
-  $("thich").ariaPressed = bat;
-  $("tatca").ariaPressed = !bat;
+function chonMuc(muc) {
+  chiThich = muc === "thich";
+  xepHot = muc === "hot";
+  for (const m of ["tatca", "hot", "thich"]) $(m).ariaPressed = m === muc;
   loc();
 }
-$("thich").onclick = () => locThich(true);
-$("tatca").onclick = () => locThich(false);
+for (const m of ["tatca", "hot", "thich"]) $(m).onclick = () => chonMuc(m);
 
 // Hẹn giờ tắt: mỗi lần bấm đổi Tắt → 15 → 30 → 60 phút
 const MOC = [0, 15, 30, 60];
@@ -476,12 +516,23 @@ $("hengio").onclick = () => {
 may.addEventListener("timeupdate", veHenGio);
 setInterval(veHenGio, 10000);
 
-// Lời chào theo giờ, riêng giao thừa và mùng 1 Tết Tây thì chúc năm mới
-const nay = new Date(), h = nay.getHours();
-$("chao").textContent =
-  (nay.getMonth() === 11 && nay.getDate() === 31) || (nay.getMonth() === 0 && nay.getDate() === 1)
-    ? "🎆 Chúc mừng năm mới! Nghe nhạc vui nhé"
-    : h >= 5 && h < 11 ? "☀️ Chào buổi sáng" : h >= 11 && h < 18 ? "🌤️ Chào buổi chiều" : "🌙 Chào buổi tối";
+// Lời chào theo giờ; ngày 31/12 đếm ngược tới giao thừa, qua 0 giờ thì bắn pháo hoa
+const giaoThua = new Date().getMonth() === 11 && new Date().getDate() === 31
+  ? new Date(new Date().getFullYear() + 1, 0, 1) : null;
+let daNo = false;
+function chao() {
+  const nay = new Date(), h = nay.getHours();
+  let chu = h >= 5 && h < 11 ? "☀️ Chào buổi sáng" : h >= 11 && h < 18 ? "🌤️ Chào buổi chiều" : "🌙 Chào buổi tối";
+  if (giaoThua && nay < giaoThua) {
+    const con = Math.ceil((giaoThua - nay) / 1000);
+    chu = "🎆 Còn " + [con / 3600, con / 60 % 60, con % 60].map(x => String(Math.floor(x)).padStart(2, "0")).join(":") + " đến " + giaoThua.getFullYear();
+  } else if (nay.getMonth() === 0 && nay.getDate() === 1) {
+    chu = "🎉 Chúc mừng năm mới " + nay.getFullYear() + "!";
+    if (!daNo) { daNo = true; phaoHoa(20); }
+  }
+  if ($("chao").textContent !== chu) $("chao").textContent = chu;
+}
+$("chao").onclick = () => phaoHoa(3);
 
 // Tải về từng phần 3 MB rồi ghép lại, vì Netlify không trả được file lớn trong một lần
 async function taiVe(e, s) {
@@ -608,10 +659,36 @@ function veLua(t) {
     but.arc(h.x * rong + Math.sin(t / 900 + h.l) * 14, h.y * cao, h.r, 0, 6.28);
     but.fill();
   }
+  veTia(buoc);
   requestAnimationFrame(veLua);
+}
+
+// Pháo hoa: mỗi quả là một chùm tia toả ra rồi rơi dần
+let tia = [];
+function phaoHoa(soQua) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let q = 0; q < soQua; q++) setTimeout(() => {
+    if (document.hidden) return;
+    const x = rong * (.15 + Math.random() * .7), y = cao * (.12 + Math.random() * .35), mau = Math.random() * 360;
+    for (let i = 0; i < 48; i++) {
+      const goc = i / 48 * 6.283, v = 60 + Math.random() * 110;
+      tia.push({ x, y, vx: Math.cos(goc) * v, vy: Math.sin(goc) * v, song: 1, mau });
+    }
+  }, q * 600);
+}
+function veTia(buoc) {
+  tia = tia.filter(p => p.song > 0);
+  for (const p of tia) {
+    p.x += p.vx * buoc; p.y += p.vy * buoc; p.vy += 60 * buoc; p.song -= buoc * .65;
+    but.globalAlpha = Math.max(p.song, 0);
+    but.fillStyle = `hsl(${p.mau} 95% 68%)`;
+    but.fillRect(p.x, p.y, 3, 3);
+  }
 }
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(veLua);
 
+chao();
+setInterval(chao, 1000);
 taiDanhSach();
 </script>
 </body>

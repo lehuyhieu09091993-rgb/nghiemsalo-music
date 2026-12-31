@@ -12,7 +12,10 @@ export default async (req) => {
 
   if (req.method === "GET" && action === "list") {
     const { blobs } = await store.list({ prefix: "meta/" });
-    const songs = await Promise.all(blobs.map(b => store.get(b.key, { type: "json" })));
+    const songs = await Promise.all(blobs.map(async b => {
+      const s = await store.get(b.key, { type: "json" });
+      return s && { ...s, luot: (await store.get("luot/" + s.id, { type: "json" }))?.n || 0 };
+    }));
     return Response.json(songs.filter(Boolean).sort((a, b) => b.time - a.time));
   }
 
@@ -46,6 +49,14 @@ export default async (req) => {
     return new Response(body, { status, headers });
   }
 
+  // Đếm lượt nghe: ai nghe cũng được tính, không cần mật khẩu
+  if (req.method === "POST" && action === "nghe" && validId) {
+    if (!(await store.get("meta/" + id))) return new Response("Không tìm thấy", { status: 404 });
+    const n = ((await store.get("luot/" + id, { type: "json" }))?.n || 0) + 1;
+    await store.setJSON("luot/" + id, { n });
+    return Response.json({ n });
+  }
+
   if (req.method === "POST" && validId) {
     const password = process.env.UPLOAD_PASSWORD;
     if (!password) return new Response("Chưa cài UPLOAD_PASSWORD trên Netlify.", { status: 500 });
@@ -54,6 +65,7 @@ export default async (req) => {
     if (action === "delete") {
       // Xoá tên bài trước để bài biến khỏi danh sách, rồi xoá các phần của file
       await store.delete("meta/" + id);
+      await store.delete("luot/" + id);
       const { blobs } = await store.list({ prefix: `part/${id}/` });
       await Promise.all(blobs.map(b => store.delete(b.key)));
       return new Response("ok");
