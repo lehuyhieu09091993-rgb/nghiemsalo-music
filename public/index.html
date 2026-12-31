@@ -16,7 +16,7 @@ main{max-width:520px;margin:auto;padding:20px 12px}
 .phat .disc{animation:xoay 4s linear infinite}
 @keyframes xoay{to{transform:rotate(360deg)}}
 h1{margin:0;font-size:1rem;font-weight:800;text-shadow:0 0 12px #ff9a3c}
-.song{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:90px;margin:34px 0 26px}
+.song{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:70px;margin:28px 0 20px}
 .song i{width:7px;height:100%;border-radius:7px;background:linear-gradient(#fff,#ff8a2b);box-shadow:0 0 10px #ff8a2b;transform-origin:bottom;transform:scaleY(.12);transition:transform .3s}
 .phat .song i{animation:nhay .9s ease-in-out infinite alternate}
 @keyframes nhay{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
@@ -60,6 +60,20 @@ label{display:block;text-align:left;margin-top:10px}
 #khungthem p{margin:8px 0 0}
 #khungthem p:empty{display:none}
 main{padding-bottom:80px}
+/* Phủ tối nhẹ lên nền để chữ dễ đọc */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0d0b14a6,#0d0b1426 35%,#0d0b14b3)}
+#dk{margin:0 0 18px;padding:12px 14px;border-radius:22px;border:1px solid #ffcf9a55;background:#120c14b3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#dangphat{margin:0 0 10px;font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dk div{display:flex;justify-content:center;align-items:center;gap:14px}
+#dk button{width:44px;height:44px;padding:0;background:none;display:grid;place-items:center}
+#dk svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dk #phat{width:56px;height:56px;background:#f07a22;box-shadow:0 0 18px #ff8a2b99}
+#dk #phat svg{fill:#fff;stroke:none;width:20px;height:20px}
+#dk button[aria-pressed=true]{background:#ffb25733;box-shadow:inset 0 0 0 1px #ffb257}
+li[data-ten].dang{border-color:#ffb257;background:#3a1c14cc;box-shadow:0 0 16px #ff8a2b66}
+li.dang .ten{color:#ffd29a;font-weight:700}
+.ten{cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.disc,.song i{animation:none!important}}
 </style>
 </head>
@@ -69,6 +83,16 @@ main{padding-bottom:80px}
 <header><div class="disc"></div><h1>NGHIEMSALO MUSIC</h1><button id="kinh" type="button" aria-label="Tìm bài hát" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></header>
 <input id="tim" type="search" placeholder="Tìm bài hát..." aria-label="Tìm bài hát" autocomplete="off">
 <div class="song" aria-hidden="true"><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.35s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.55s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.05s"></i><i style="animation-delay:-0.65s"></i><i style="animation-delay:-0.3s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-0.45s"></i><i style="animation-delay:-0.15s"></i></div>
+<div id="dk">
+<p id="dangphat" aria-live="polite">Chọn một bài để nghe 🎧</p>
+<div>
+<button id="tron" type="button" aria-label="Phát ngẫu nhiên" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c5 0 7-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+<button id="truoc" type="button" aria-label="Bài trước"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+<button id="phat" type="button" aria-label="Phát"></button>
+<button id="sau" type="button" aria-label="Bài sau"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
+<button id="lap" type="button" aria-label="Lặp lại một bài" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg></button>
+</div>
+</div>
 <section>
 <h2>🎵 Danh sách nhạc</h2>
 <ul id="ds"><li>Đang tải...</li></ul>
@@ -127,28 +151,89 @@ const HINH_PHAT = '<svg viewBox="0 0 14 14"><path d="M3 1l10 6-10 6z"/></svg>';
 const HINH_DUNG = '<svg viewBox="0 0 14 14"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg>';
 const phutGiay = x => Number.isFinite(x) ? Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0") : "0:00";
 
-function thanhNhac(audio) {
+// Một máy phát chung cho cả trang, để tự chuyển bài được cả khi tắt màn hình
+const may = new Audio();
+may.preload = "none";
+let dsBai = [], dang = null; // danh sách bài và id bài đang chọn
+const tenBai = s => s.name.replace(/\.mp3$/i, "");
+const baiDang = () => dsBai.find(b => b.s.id === dang);
+
+function thanhNhac(s) {
   const nut = tao("button", { type: "button", className: "nut", innerHTML: HINH_PHAT, ariaLabel: "Phát" });
   const tua = tao("input", { type: "range", className: "tua", min: 0, max: 100, step: 0.1, value: 0, ariaLabel: "Tua nhạc" });
   const gio = tao("span", { className: "gio", textContent: "0:00" });
-  const ve = () => tua.style.setProperty("--p", tua.value + "%");
-  const capNhat = () => {
-    const dai = audio.duration;
-    gio.textContent = phutGiay(audio.currentTime) + (Number.isFinite(dai) ? " / " + phutGiay(dai) : "");
-    tua.value = dai ? audio.currentTime / dai * 100 : 0;
-    ve();
+  nut.onclick = () => chon(s.id);
+  tua.oninput = () => {
+    if (dang === s.id && may.duration) may.currentTime = tua.value / 100 * may.duration;
+    tua.style.setProperty("--p", tua.value + "%");
   };
-  nut.onclick = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
-  tua.oninput = () => { if (audio.duration) audio.currentTime = tua.value / 100 * audio.duration; ve(); };
-  audio.onplay = () => {
-    document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
-    nut.innerHTML = HINH_DUNG;
-    nut.ariaLabel = "Tạm dừng";
-  };
-  audio.onpause = () => { nut.innerHTML = HINH_PHAT; nut.ariaLabel = "Phát"; };
-  audio.ontimeupdate = audio.onloadedmetadata = capNhat;
-  return [nut, tua, gio];
+  return { nut, tua, gio };
 }
+
+function phat() { may.play().catch(() => {}); }
+
+// Bấm bài đang chọn thì phát/dừng, bấm bài khác thì chuyển sang bài đó
+function chon(id) {
+  if (dang === id) return may.paused ? phat() : may.pause();
+  dang = id;
+  may.src = "/api/song?id=" + id;
+  ve();
+  phat();
+}
+
+// Chuyển bài: buoc = 1 là bài sau, -1 là bài trước
+function chuyen(buoc) {
+  const hien = dsBai.filter(b => !b.li.hidden);
+  if (!hien.length) return;
+  let i = hien.findIndex(b => b.s.id === dang);
+  if ($("tron").ariaPressed === "true" && hien.length > 1) {
+    let j;
+    do j = Math.floor(Math.random() * hien.length); while (j === i);
+    i = j;
+  } else i = i < 0 ? 0 : (i + buoc + hien.length) % hien.length;
+  const id = hien[i].s.id;
+  if (id === dang) { may.currentTime = 0; return phat(); }
+  chon(id);
+}
+
+// Vẽ lại nút, thanh kéo, thời gian và bài đang phát
+function ve() {
+  const chay = !may.paused;
+  for (const b of dsBai) {
+    const la = b.s.id === dang;
+    b.li.classList.toggle("dang", la);
+    b.nut.innerHTML = la && chay ? HINH_DUNG : HINH_PHAT;
+    b.nut.ariaLabel = la && chay ? "Tạm dừng" : "Phát";
+    const dai = la ? may.duration : NaN;
+    b.tua.value = dai ? may.currentTime / dai * 100 : 0;
+    b.tua.style.setProperty("--p", b.tua.value + "%");
+    b.gio.textContent = phutGiay(la ? may.currentTime : 0) + (Number.isFinite(dai) ? " / " + phutGiay(dai) : "");
+  }
+  const bai = baiDang();
+  $("dangphat").textContent = bai ? tenBai(bai.s) : "Chọn một bài để nghe 🎧";
+  $("phat").innerHTML = chay ? HINH_DUNG : HINH_PHAT;
+  $("phat").ariaLabel = chay ? "Tạm dừng" : "Phát";
+  document.body.classList.toggle("phat", chay);
+}
+for (const ten of ["play", "pause", "timeupdate", "loadedmetadata", "emptied"]) may.addEventListener(ten, ve);
+may.addEventListener("ended", () => chuyen(1));
+
+// Tên bài và nút chuyển bài trên màn hình khoá
+may.addEventListener("play", () => {
+  const bai = baiDang();
+  if (bai && "mediaSession" in navigator)
+    navigator.mediaSession.metadata = new MediaMetadata({ title: tenBai(bai.s), artist: "NGHIEMSALO MUSIC", artwork: [{ src: "/nen.jpg" }] });
+});
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("previoustrack", () => chuyen(-1));
+  navigator.mediaSession.setActionHandler("nexttrack", () => chuyen(1));
+}
+
+$("phat").onclick = () => baiDang() ? chon(dang) : chuyen(1);
+$("truoc").onclick = () => chuyen(-1);
+$("sau").onclick = () => chuyen(1);
+$("tron").onclick = () => $("tron").ariaPressed = $("tron").ariaPressed !== "true";
+$("lap").onclick = () => { may.loop = !may.loop; $("lap").ariaPressed = may.loop; };
 
 async function taiDanhSach() {
   try {
@@ -156,11 +241,12 @@ async function taiDanhSach() {
     if (!res.ok) throw new Error();
     const songs = await res.json();
     $("ds").replaceChildren();
-    document.body.classList.remove("phat");
+    dsBai = [];
+    // Bài đang nghe bị xoá thì dừng phát
+    if (dang && !songs.some(x => x.id === dang)) { dang = null; may.removeAttribute("src"); may.load(); }
     if (!songs.length) $("ds").append(tao("li", { textContent: "Chưa có bài hát nào." }));
     for (const s of songs) {
       const li = tao("li");
-      const audio = tao("audio", { preload: "none", src: "/api/song?id=" + s.id });
       const menu = tao("div", { className: "menu" });
       menu.append(
         tao("a", { textContent: "Tải về", href: "/api/song?download&id=" + s.id, onclick: e => taiVe(e, s) }),
@@ -169,12 +255,15 @@ async function taiDanhSach() {
       const them = tao("details");
       them.append(tao("summary", { textContent: "⋮", ariaLabel: "Tuỳ chọn" }), menu);
       const hang = tao("div", { className: "hang" });
-      hang.append(...thanhNhac(audio), them);
-      li.append(tao("div", { className: "ten", textContent: s.name.replace(/\.mp3$/i, "") }), hang, audio);
-      li.dataset.ten = boDau(s.name.replace(/\.mp3$/i, ""));
+      const t = thanhNhac(s);
+      hang.append(t.nut, t.tua, t.gio, them);
+      li.append(tao("div", { className: "ten", textContent: tenBai(s), onclick: () => chon(s.id) }), hang);
+      li.dataset.ten = boDau(tenBai(s));
+      dsBai.push({ s, li, ...t });
       $("ds").append(li);
     }
     loc();
+    ve();
   } catch {
     $("ds").replaceChildren(tao("li", { textContent: "Không tải được danh sách. Hãy thử tải lại trang." }));
   }
@@ -251,12 +340,6 @@ $("them").onsubmit = async e => {
     nut.disabled = false;
   }
 };
-
-// Sóng nhạc và đĩa chỉ chuyển động khi đang phát
-function capNhatSong() {
-  document.body.classList.toggle("phat", [...document.querySelectorAll("audio")].some(a => !a.paused));
-}
-for (const ten of ["play", "pause", "ended"]) document.addEventListener(ten, capNhatSong, true);
 
 // Bấm ra ngoài thì đóng menu ⋮
 document.addEventListener("click", e => {
